@@ -104,3 +104,20 @@ class TestUtils(unittest.TestCase):
 		self.assertEqual(
 			(app.use_ssh, app.org, app.repo, app.app_name), (True, "frappe", "frappe", "frappe")
 		)
+
+	def test_repo_name_with_dots(self):
+		# Repo names can legitimately contain dots (e.g. custom apps named after a
+		# domain). Only a trailing ".git" should be stripped, not everything from the
+		# first dot onwards - see https://github.com/frappe/bench/issues/1453
+		https_app = App("https://github.com/frappe/test.example.com.git")
+		self.assertEqual(https_app.repo, "test.example.com")
+
+		https_app_no_suffix = App("https://github.com/frappe/test.example.com")
+		self.assertEqual(https_app_no_suffix.repo, "test.example.com")
+
+		ssh_app = App("git@github.com:frappe/test.example.com.git")
+		self.assertEqual(ssh_app.repo, "test.example.com")
+
+		# single-dot repo names (the common case) must keep working
+		normal_app = App("https://github.com/frappe/erpnext.git")
+		self.assertEqual(normal_app.repo, "erpnext")

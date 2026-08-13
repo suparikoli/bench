@@ -145,7 +145,10 @@ class AppMeta:
 			self.remote_server, self.org, _repo = name.replace(protocal, "").rsplit("/", 2)
 
 		self.tag = self.branch
-		self.repo = _repo.split(".")[0]
+		# Only strip a trailing ".git", don't split on the first dot: repo names can
+		# legitimately contain dots (e.g. "test.example.com"), and naively taking
+		# _repo.split(".")[0] truncates those down to "test".
+		self.repo = _repo.removesuffix(".git")
 
 	@property
 	def url(self):
